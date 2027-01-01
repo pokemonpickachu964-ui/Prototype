@@ -111,7 +111,7 @@ export function Header() {
               {status === 'guest' && (
                 <>
                   <span className="topbar__sep" aria-hidden="true" />
-                  <NavLink to="/login" className="topbar__link">
+                  <NavLink to="/login" className="topbar__link topbar__signin">
                     Sign in
                   </NavLink>
                   <NavLink to="/signup" className="topbar__link topbar__signup">
@@ -124,19 +124,6 @@ export function Header() {
         </div>
         <div className="container site-header__inner">
           <Logo />
-
-          <nav className="site-nav" aria-label="Primary">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) => `site-nav__link ${isActive ? 'is-active' : ''}`}
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
 
           <div className="site-header__actions">
             {status === 'authed' && user ? (

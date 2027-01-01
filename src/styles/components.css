@@ -2857,3 +2857,66 @@ h1, h2, h3 {
     display: none;
   }
 }
+
+/* ============================================================
+   Header v4 — screenshot layout, exactly two rows:
+   1) slim dark utility bar (552px+ keeps every item on one line)
+   2) compact light main row: logo, CTA, circular menu button
+      grouped together on the left, vertically centred.
+   Page links live in the menu panel at every width.
+   ============================================================ */
+
+.site-header__inner {
+  min-height: 3.9rem;
+  gap: 1rem;
+  justify-content: flex-start;
+}
+
+.site-nav {
+  display: none;
+}
+
+.nav-toggle {
+  display: inline-flex;
+}
+
+.mobile-menu {
+  display: block;
+}
+
+@media (min-width: 901px) {
+  .mobile-menu__list,
+  .mobile-menu__cta {
+    max-width: 1340px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Keep the utility bar readable on mobile: location + phone +
+     sign-in/up remain; email moves to the menu/footer. */
+  .topbar {
+    display: block;
+  }
+  .topbar__email,
+  .topbar__sep {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar__signin,
+  .topbar__signup {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar__location {
+    display: none;
+  }
+  .topbar__actions {
+    margin-inline: auto;
+  }
+}
