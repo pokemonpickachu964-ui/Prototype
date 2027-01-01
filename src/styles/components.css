@@ -2668,3 +2668,89 @@ h1, h2, h3 {
     gap: 1rem;
   }
 }
+
+/* ============================================================
+   Navbar layout fix — no wrap/clip at any width.
+   The header row (logo + 7 links + phone/sign-in/sign-up/CTA)
+   needs ~1300px, wider than the 1180px content container, so:
+   the header uses its own wider track, spacing tightens, and
+   below 1360px it collapses to the accessible menu instead of
+   squeezing. Bar items then shed (in order) the phone link,
+   Sign up, and finally the CTA — all remain in the menu.
+   ============================================================ */
+
+.site-header__inner {
+  width: min(100% - 2rem, 1340px);
+  flex-wrap: nowrap;
+  gap: 1.25rem;
+}
+
+.site-header .logo {
+  flex-shrink: 0;
+}
+
+.site-nav {
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.site-nav__link {
+  padding: 0.5rem 0.55rem;
+}
+
+.site-header__actions {
+  flex-shrink: 0;
+  gap: 0.8rem;
+}
+
+/* Focus ring must follow the link radius, and the underline
+   steps aside while focused so ring + underline don't collide. */
+.site-nav__link:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+.site-nav__link:focus-visible::after {
+  transform: scaleX(0);
+}
+
+.site-nav__link.is-active:focus-visible::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1360px) {
+  .site-nav {
+    display: none;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .mobile-menu {
+    display: block;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Phone number stays one tap away in the menu / footer. */
+  .site-header__phone {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .site-header__actions .btn--secondary {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Full-width CTA lives in the menu on small phones. */
+  .site-header__actions .btn--primary {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-header__actions .site-nav__link {
+    display: none;
+  }
+}
