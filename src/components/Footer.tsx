@@ -56,7 +56,7 @@ export function Footer() {
           </ul>
         </nav>
 
-        <div className="site-footer__col">
+        <nav className="site-footer__col" aria-label="Before you decide">
           <h2 className="site-footer__heading">Before you decide</h2>
           <ul>
             <li>
@@ -72,7 +72,7 @@ export function Footer() {
               <Link to="/resources">Guides and checklists</Link>
             </li>
           </ul>
-        </div>
+        </nav>
       </div>
 
       <div className="container site-footer__legal">

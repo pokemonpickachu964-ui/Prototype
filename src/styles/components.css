@@ -3008,3 +3008,9 @@ h1, h2, h3 {
     display: none;
   }
 }
+
+/* Footer link focus (global ring still applies; tint aids contrast on dark) */
+.site-footer a:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
