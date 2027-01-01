@@ -12,7 +12,7 @@
  * Passwords are hashed with scrypt; session and reset tokens are stored
  * only as SHA-256 hashes. No secrets live in frontend code.
  *
- * Run: npm run server   (env: PORT, DATA_DIR, APP_URL, SMTP_*)
+ * Run: npm run server   (reads project-root .env if present; see .env.example)
  */
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -64,20 +64,77 @@ function saveStore(storePath, store) {
   renameSync(tmp, storePath);
 }
 
-/** Builds the default mailer from SMTP env vars, or null when not configured. */
+/**
+ * Loads variables from the project-root `.env` file (if present) via Node's
+ * built-in loader — no extra dependency. Variables already set in the real
+ * environment win. A missing file is fine; a malformed one logs a generic
+ * warning (never file contents) and startup continues.
+ */
+export function loadProjectEnv(envPath) {
+  const path = envPath ?? join(dirname(fileURLToPath(import.meta.url)), '..', '.env');
+  if (!existsSync(path)) return false;
+  try {
+    process.loadEnvFile(path);
+    return true;
+  } catch {
+    console.warn(
+      `Warning: could not parse ${path}. Continuing without it — check the file for syntax errors.`,
+    );
+    return false;
+  }
+}
+
+/**
+ * Validates SMTP_* env vars. Returns { enabled: true, ...config } or
+ * { enabled: false, problems?: string[] }. Problem strings name variables
+ * only — never values — so they are safe to log.
+ */
+export function resolveSmtpConfig(env = process.env) {
+  const get = (key) => (env[key] ?? '').trim();
+  const host = get('SMTP_HOST');
+  if (!host) return { enabled: false };
+
+  const problems = [];
+  const portRaw = get('SMTP_PORT');
+  const port = portRaw === '' ? 587 : Number(portRaw);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    problems.push('SMTP_PORT must be a whole number between 1 and 65535');
+  }
+  const secureRaw = get('SMTP_SECURE').toLowerCase();
+  if (secureRaw !== '' && secureRaw !== 'true' && secureRaw !== 'false') {
+    problems.push("SMTP_SECURE must be 'true' or 'false'");
+  }
+  const user = get('SMTP_USER');
+  const pass = get('SMTP_PASS');
+  if (user && !pass) problems.push('SMTP_PASS is not set (SMTP_USER is)');
+  if (!user && pass) problems.push('SMTP_USER is not set (SMTP_PASS is)');
+  if (problems.length > 0) return { enabled: false, problems };
+
+  const from = get('SMTP_FROM');
+  return {
+    enabled: true,
+    host,
+    port,
+    secure: secureRaw === 'true',
+    user: user || undefined,
+    pass: pass || undefined,
+    from: from || 'Northbridge Education <no-reply@example.com>',
+    fromIsDefault: from === '',
+  };
+}
+
+/** Builds the default mailer from SMTP env vars, or null when not configured/invalid. */
 async function createSmtpMailer() {
-  if (!process.env.SMTP_HOST) return null;
+  const smtp = resolveSmtpConfig();
+  if (!smtp.enabled) return null;
   const nodemailer = (await import('nodemailer')).default;
   const transport = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT ?? 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth: process.env.SMTP_USER
-      ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-      : undefined,
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.secure,
+    auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
   });
-  const from = process.env.SMTP_FROM ?? 'Northbridge Education <no-reply@example.com>';
-  return ({ to, subject, text }) => transport.sendMail({ from, to, subject, text });
+  return ({ to, subject, text }) => transport.sendMail({ from: smtp.from, to, subject, text });
 }
 
 function publicUser(user) {
@@ -330,11 +387,19 @@ export function createAuthServer(options = {}) {
           };
           persist();
           const link = `${appUrl}/reset-password?token=${token}`;
-          await mailer({
-            to: email,
-            subject: 'Reset your Northbridge Education password',
-            text: `We received a request to reset your password.\n\nOpen this link within 1 hour to choose a new password:\n${link}\n\nIf you did not request this, you can ignore this email.`,
-          });
+          try {
+            await mailer({
+              to: email,
+              subject: 'Reset your Northbridge Education password',
+              text: `We received a request to reset your password.\n\nOpen this link within 1 hour to choose a new password:\n${link}\n\nIf you did not request this, you can ignore this email.`,
+            });
+          } catch (error) {
+            // Log only the error code — never messages, addresses, or credentials.
+            console.error(
+              `Password reset email failed to send (error code: ${error?.code ?? 'unknown'}).`,
+            );
+            throw error;
+          }
         }
         // Generic response either way: never reveal whether an account exists.
         return sendJson(res, 200, {
@@ -389,12 +454,25 @@ export function createAuthServer(options = {}) {
 // Run directly: `node server/server.mjs`
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
+  loadProjectEnv();
   const port = Number(process.env.PORT ?? 8787);
   const server = createAuthServer();
   server.listen(port, () => {
     console.log(`Auth API listening on http://localhost:${port}`);
-    if (!process.env.SMTP_HOST) {
-      console.log('SMTP is not configured: password reset emails are disabled (set SMTP_HOST etc. to enable).');
+    const smtp = resolveSmtpConfig();
+    if (smtp.enabled) {
+      console.log(`SMTP configured (${smtp.host}:${smtp.port}): password reset emails enabled.`);
+      if (smtp.fromIsDefault) {
+        console.warn(
+          'SMTP_FROM is not set; using a placeholder sender. Set SMTP_FROM to your real sending address.',
+        );
+      }
+    } else if (smtp.problems?.length) {
+      console.warn(
+        `SMTP configuration is incomplete/invalid — password reset emails are disabled. Fix: ${smtp.problems.join('; ')}.`,
+      );
+    } else {
+      console.log('SMTP is not configured: password reset emails are disabled (set SMTP_HOST etc. in .env to enable).');
     }
   });
 }

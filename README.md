@@ -111,7 +111,11 @@ npm run dev      # site on :5173, as usual
 
 Password-reset email works only when SMTP is configured; until then the
 forgot-password endpoint honestly returns `503 MAIL_NOT_CONFIGURED` and the
-UI asks users to contact us instead. Set:
+UI asks users to contact us instead. The server automatically loads a
+project-root `.env` file on startup (`cp .env.example .env` to create one;
+real environment variables take precedence, and `.env` is git-ignored).
+At startup it logs whether SMTP is enabled, disabled, or incomplete —
+naming any missing/invalid variable, never values. Set:
 
 | Variable | Purpose |
 |---|---|

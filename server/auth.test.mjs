@@ -1,9 +1,9 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createAuthServer } from './server.mjs';
+import { createAuthServer, loadProjectEnv, resolveSmtpConfig } from './server.mjs';
 
 const HEADERS = { 'Content-Type': 'application/json', 'x-nb-request': '1' };
 
@@ -184,5 +184,71 @@ test('forgot-password without mail configuration returns honest 503', async () =
     assert.equal(data.code, 'MAIL_NOT_CONFIGURED');
   } finally {
     await new Promise((resolve) => noMailServer.close(resolve));
+  }
+});
+
+test('resolveSmtpConfig: blank/missing SMTP_HOST means disabled, no problems', () => {
+  assert.deepEqual(resolveSmtpConfig({}), { enabled: false });
+  assert.deepEqual(resolveSmtpConfig({ SMTP_HOST: '   ' }), { enabled: false });
+});
+
+test('resolveSmtpConfig: host alone enables with defaults (port 587, no auth)', () => {
+  const cfg = resolveSmtpConfig({ SMTP_HOST: 'smtp.example.com' });
+  assert.equal(cfg.enabled, true);
+  assert.equal(cfg.host, 'smtp.example.com');
+  assert.equal(cfg.port, 587);
+  assert.equal(cfg.secure, false);
+  assert.equal(cfg.user, undefined);
+  assert.equal(cfg.fromIsDefault, true);
+});
+
+test('resolveSmtpConfig: incomplete auth and bad port/secure are named problems (no values)', () => {
+  const onlyUser = resolveSmtpConfig({ SMTP_HOST: 'h', SMTP_USER: 'someone' });
+  assert.equal(onlyUser.enabled, false);
+  assert.ok(onlyUser.problems.some((s) => s.includes('SMTP_PASS')));
+
+  const onlyPass = resolveSmtpConfig({ SMTP_HOST: 'h', SMTP_PASS: 'secret-value' });
+  assert.equal(onlyPass.enabled, false);
+  assert.ok(onlyPass.problems.some((s) => s.includes('SMTP_USER')));
+  assert.ok(!JSON.stringify(onlyPass).includes('secret-value'));
+
+  const badPort = resolveSmtpConfig({ SMTP_HOST: 'h', SMTP_PORT: 'not-a-port' });
+  assert.equal(badPort.enabled, false);
+  assert.ok(badPort.problems.some((s) => s.includes('SMTP_PORT')));
+
+  const badSecure = resolveSmtpConfig({ SMTP_HOST: 'h', SMTP_SECURE: 'yes' });
+  assert.equal(badSecure.enabled, false);
+  assert.ok(badSecure.problems.some((s) => s.includes('SMTP_SECURE')));
+});
+
+test('resolveSmtpConfig: full valid config parses port/secure/from', () => {
+  const cfg = resolveSmtpConfig({
+    SMTP_HOST: 'smtp.example.com',
+    SMTP_PORT: '465',
+    SMTP_SECURE: 'true',
+    SMTP_USER: 'u@example.com',
+    SMTP_PASS: 'p',
+    SMTP_FROM: 'Northbridge <u@example.com>',
+  });
+  assert.equal(cfg.enabled, true);
+  assert.equal(cfg.port, 465);
+  assert.equal(cfg.secure, true);
+  assert.equal(cfg.from, 'Northbridge <u@example.com>');
+  assert.equal(cfg.fromIsDefault, false);
+});
+
+test('loadProjectEnv loads .env values without overriding real env vars', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nb-env-'));
+  const file = join(dir, '.env');
+  writeFileSync(file, 'NB_TEST_FROM_FILE=loaded\nNB_TEST_PRESET=from-file\n');
+  process.env.NB_TEST_PRESET = 'from-real-env';
+  try {
+    assert.equal(loadProjectEnv(file), true);
+    assert.equal(process.env.NB_TEST_FROM_FILE, 'loaded');
+    assert.equal(process.env.NB_TEST_PRESET, 'from-real-env');
+    assert.equal(loadProjectEnv(join(dir, 'missing.env')), false);
+  } finally {
+    delete process.env.NB_TEST_FROM_FILE;
+    delete process.env.NB_TEST_PRESET;
   }
 });
