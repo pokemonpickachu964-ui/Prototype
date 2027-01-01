@@ -3014,3 +3014,60 @@ h1, h2, h3 {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
 }
+
+/* Admin dashboard */
+.admin-users-card {
+  padding: 1.75rem;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  min-width: 36rem;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.7rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.admin-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--line-strong);
+}
+
+.admin-table tbody tr:hover {
+  background: var(--teal-tint);
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-badge--admin {
+  background: color-mix(in srgb, var(--violet) 14%, #fff);
+  color: var(--violet);
+}
+
+.admin-badge--active {
+  background: #e3f6ec;
+  color: #136c3e;
+}

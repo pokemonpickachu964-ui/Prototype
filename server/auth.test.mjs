@@ -252,3 +252,80 @@ test('loadProjectEnv loads .env values without overriding real env vars', () => 
     delete process.env.NB_TEST_PRESET;
   }
 });
+
+test('admin: env seeding creates admin; stats/users APIs enforce server-side authorization', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nb-admin-'));
+  process.env.ADMIN_EMAIL = 'Boss@Example.com';
+  process.env.ADMIN_PASSWORD = 'admin-pass-123';
+  const adminServer = createAuthServer({ storePath: join(dir, 's.json'), mailer: null });
+  delete process.env.ADMIN_EMAIL;
+  delete process.env.ADMIN_PASSWORD;
+  await new Promise((resolve) => adminServer.listen(0, '127.0.0.1', resolve));
+  const b2 = `http://127.0.0.1:${adminServer.address().port}`;
+  const call = async (path, { method = 'POST', body, cookie } = {}) => {
+    const res = await fetch(`${b2}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'x-nb-request': '1', ...(cookie ? { Cookie: cookie } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { status: res.status, data, raw: JSON.stringify(data), cookie: (res.headers.get('set-cookie') ?? '').split(';')[0] };
+  };
+  try {
+    // Regular user: role user, admin APIs forbidden, unauthenticated rejected.
+    const reg = await call('/api/auth/register', { body: { name: 'Regular User', email: 'regular@example.com', password: 'password123' } });
+    assert.equal(reg.status, 201);
+    assert.equal(reg.data.user.role, 'user');
+    assert.equal((await call('/api/admin/stats', { method: 'GET', cookie: reg.cookie })).status, 403);
+    assert.equal((await call('/api/admin/users', { method: 'GET', cookie: reg.cookie })).status, 403);
+    assert.equal((await call('/api/admin/stats', { method: 'GET' })).status, 401);
+
+    // Seeded admin can sign in (email case-insensitive) and read stats/users.
+    const login = await call('/api/auth/login', { body: { email: 'boss@example.com', password: 'admin-pass-123' } });
+    assert.equal(login.status, 200);
+    assert.equal(login.data.user.role, 'admin');
+
+    const stats = await call('/api/admin/stats', { method: 'GET', cookie: login.cookie });
+    assert.equal(stats.status, 200);
+    assert.equal(stats.data.stats.totalUsers, 2);
+    assert.equal(stats.data.stats.admins, 1);
+    assert.equal(stats.data.stats.activeUsers, 2); // regular (registered) + admin (just logged in)
+
+    const users = await call('/api/admin/users', { method: 'GET', cookie: login.cookie });
+    assert.equal(users.status, 200);
+    assert.equal(users.data.users.length, 2);
+    assert.ok(!users.raw.includes('passwordHash'), 'user list must not expose password hashes');
+    assert.ok(!users.raw.includes('nb_session'), 'user list must not expose session tokens');
+    assert.ok(users.data.users.some((u) => u.role === 'admin' && u.isActive));
+
+    // After admin logout only the regular user remains active.
+    await call('/api/auth/logout', { cookie: login.cookie });
+    const stats2 = await call('/api/admin/stats', { method: 'GET', cookie: reg.cookie });
+    assert.equal(stats2.status, 403); // regular user still cannot read stats
+    const relogin = await call('/api/auth/login', { body: { email: 'boss@example.com', password: 'admin-pass-123' } });
+    const stats3 = await call('/api/admin/stats', { method: 'GET', cookie: relogin.cookie });
+    assert.equal(stats3.data.stats.activeUsers, 2);
+  } finally {
+    await new Promise((resolve) => adminServer.close(resolve));
+  }
+});
+
+test('admin: invalid ADMIN_* env is skipped with no admin created', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nb-admin-bad-'));
+  process.env.ADMIN_EMAIL = 'not-an-email';
+  process.env.ADMIN_PASSWORD = 'short';
+  const badServer = createAuthServer({ storePath: join(dir, 's.json'), mailer: null });
+  delete process.env.ADMIN_EMAIL;
+  delete process.env.ADMIN_PASSWORD;
+  await new Promise((resolve) => badServer.listen(0, '127.0.0.1', resolve));
+  try {
+    const res = await fetch(`http://127.0.0.1:${badServer.address().port}/api/auth/login`, {
+      method: 'POST',
+      headers: HEADERS,
+      body: JSON.stringify({ email: 'not-an-email', password: 'whatever-1' }),
+    });
+    assert.equal(res.status, 400); // email invalid at validation layer; no admin exists
+  } finally {
+    await new Promise((resolve) => badServer.close(resolve));
+  }
+});

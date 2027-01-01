@@ -40,6 +40,7 @@ Requires Node 18+ (tested on Node 22).
 | `/login`, `/signup` | Sign in / create account (see below) |
 | `/forgot-password`, `/reset-password` | Password reset request / set a new password |
 | `/dashboard` | Account page (**sign-in required**) |
+| `/admin/login`, `/admin` | Admin sign-in and dashboard (**admin only**, see below) |
 | `/privacy`, `/terms` | Privacy policy and terms of use |
 | `*` | 404 page |
 
@@ -127,6 +128,41 @@ naming any missing/invalid variable, never values. Set:
 
 In production, serve the built site and the API behind one origin (or a
 reverse proxy), so `/api` reaches `server/server.mjs` without code changes.
+
+### Admin account & dashboard
+
+There is exactly one privileged role (`admin`) on top of regular accounts.
+No admin credentials are hardcoded anywhere — the server operator creates
+the first admin from environment variables:
+
+```bash
+# 1. Add to .env (see .env.example):
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=<a long, unique password>
+ADMIN_NAME=Your Name            # optional
+
+# 2. Seed (idempotent — safe to re-run; also automatic on server start):
+npm run seed:admin
+
+# 3. Start both servers, then open /admin/login in the browser.
+```
+
+- **Admin sign-in:** `/admin/login` uses the same session auth as regular
+  users; non-admin accounts are signed straight back out with an explanation.
+- **Dashboard:** `/admin` (also `/admin/dashboard`) shows total registered
+  users, currently active users/sessions, admins, 7-day sign-ups, and a user
+  table (name, email, role, joined, last sign-in, active-now). Statuses come
+  from the live session store (expired sessions are pruned first).
+- **Authorization is server-side:** `GET /api/admin/stats` and
+  `GET /api/admin/users` return 401 without a session and 403 for non-admin
+  accounts, regardless of what the UI shows. Responses never include password
+  hashes or session tokens.
+- **Promoting an existing user:** set `ADMIN_EMAIL` to their account email
+  and restart/`npm run seed:admin` — the account gains the admin role (its
+  password is unchanged). To create a *separate* admin, use a fresh email.
+- **Remove admin access:** there is no UI for it yet — edit the store file
+  (`server/data/auth-store.json`) while the server is stopped and delete
+  `"role": "admin"` from that user (or set it to `"user"`).
 
 ## Accessibility
 

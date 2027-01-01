@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "server": "node server/server.mjs",
-    "test": "node --test server/auth.test.mjs"
+    "test": "node --test server/auth.test.mjs",
+    "seed:admin": "node server/seed-admin.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.6",

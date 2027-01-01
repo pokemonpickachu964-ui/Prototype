@@ -15,7 +15,7 @@
  * Run: npm run server   (reads project-root .env if present; see .env.example)
  */
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes, scryptSync } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,7 +138,14 @@ async function createSmtpMailer() {
 }
 
 function publicUser(user) {
-  return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role === 'admin' ? 'admin' : 'user',
+    createdAt: user.createdAt,
+    lastLoginAt: user.lastLoginAt ?? null,
+  };
 }
 
 export function createAuthServer(options = {}) {
@@ -155,6 +162,50 @@ export function createAuthServer(options = {}) {
       // Persistence failure should not crash auth responses in tests/dev.
     }
   };
+
+  // Seed the initial admin from ADMIN_EMAIL / ADMIN_PASSWORD env vars
+  // (see .env.example + README). Idempotent: existing account gets the
+  // admin role; otherwise a new admin is created with a scrypt hash in
+  // the same format as register(). The password is never logged.
+  const seedAdmin = () => {
+    const email = (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase();
+    const password = process.env.ADMIN_PASSWORD ?? '';
+    if (!email && !password) return;
+    const problems = [];
+    if (!email) problems.push('ADMIN_EMAIL is not set');
+    else if (validateEmailField(email)) problems.push('ADMIN_EMAIL is not a valid email address');
+    if (!password) problems.push('ADMIN_PASSWORD is not set');
+    else if (validatePassword(password)) {
+      problems.push('ADMIN_PASSWORD must be at least 8 characters with a letter and a number');
+    }
+    if (problems.length > 0) {
+      console.warn(`Admin seeding skipped — ${problems.join('; ')}.`);
+      return;
+    }
+    const existing = store.users.find((u) => u.email === email);
+    if (existing) {
+      if (existing.role !== 'admin') {
+        existing.role = 'admin';
+        persist();
+        console.log(`Admin privileges granted to existing account ${email}.`);
+      }
+      return;
+    }
+    const salt = randomBytes(16).toString('hex');
+    const derived = scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
+    store.users.push({
+      id: randomUUID(),
+      name: (process.env.ADMIN_NAME ?? '').trim() || 'Administrator',
+      email,
+      passwordHash: `${salt}:${derived.toString('hex')}`,
+      role: 'admin',
+      createdAt: new Date().toISOString(),
+      lastLoginAt: null,
+    });
+    persist();
+    console.log(`Admin account created for ${email} (from ADMIN_EMAIL env).`);
+  };
+  seedAdmin();
 
   const prune = () => {
     const now = Date.now();
@@ -261,6 +312,50 @@ export function createAuthServer(options = {}) {
         return sendJson(res, 200, { user: publicUser(user) });
       }
 
+      if (path.startsWith('/api/admin/')) {
+        const admin = currentUser(req);
+        if (!admin) {
+          return sendJson(res, 401, { error: 'Not signed in.', code: 'UNAUTHENTICATED' });
+        }
+        if (admin.role !== 'admin') {
+          return sendJson(res, 403, { error: 'Admin access required.', code: 'FORBIDDEN' });
+        }
+        prune();
+        const now = Date.now();
+        const liveSessions = Object.values(store.sessions).filter((s) => s.expiresAt > now);
+        const activeIds = new Set(liveSessions.map((s) => s.userId));
+
+        if (path === '/api/admin/stats' && req.method === 'GET') {
+          const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+          return sendJson(res, 200, {
+            stats: {
+              totalUsers: store.users.length,
+              activeUsers: activeIds.size,
+              activeSessions: liveSessions.length,
+              admins: store.users.filter((u) => u.role === 'admin').length,
+              signupsLast7Days: store.users.filter((u) => Date.parse(u.createdAt) > weekAgo).length,
+            },
+          });
+        }
+
+        if (path === '/api/admin/users' && req.method === 'GET') {
+          const users = store.users
+            .map((u) => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              role: u.role === 'admin' ? 'admin' : 'user',
+              createdAt: u.createdAt,
+              lastLoginAt: u.lastLoginAt ?? null,
+              isActive: activeIds.has(u.id),
+            }))
+            .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+          return sendJson(res, 200, { users });
+        }
+
+        return sendJson(res, 404, { error: 'Not found.', code: 'NOT_FOUND' });
+      }
+
       if (!path.startsWith('/api/auth/')) {
         return sendJson(res, 404, { error: 'Not found.', code: 'NOT_FOUND' });
       }
@@ -307,7 +402,9 @@ export function createAuthServer(options = {}) {
           name: body.name.trim(),
           email,
           passwordHash: await hashPassword(body.password),
+          role: 'user',
           createdAt: new Date().toISOString(),
+          lastLoginAt: new Date().toISOString(),
         };
         store.users.push(user);
         persist();
@@ -345,6 +442,8 @@ export function createAuthServer(options = {}) {
         }
 
         loginAttempts.delete(attemptKey);
+        user.lastLoginAt = new Date().toISOString();
+        persist();
         startSession(res, user.id);
         return sendJson(res, 200, { user: publicUser(user) });
       }

@@ -137,6 +137,11 @@ export function Header() {
                     <NavLink to="/dashboard" role="menuitem" className="nav-account-item">
                       <Icon name="compass" size={16} /> Dashboard
                     </NavLink>
+                    {user.role === 'admin' && (
+                      <NavLink to="/admin" role="menuitem" className="nav-account-item">
+                        <Icon name="shield" size={16} /> Admin dashboard
+                      </NavLink>
+                    )}
                     <button
                       type="button"
                       role="menuitem"
@@ -207,6 +212,16 @@ export function Header() {
                   >
                     Dashboard
                   </NavLink>
+                  {user.role === 'admin' && (
+                    <NavLink
+                      to="/admin"
+                      className={({ isActive }) =>
+                        `mobile-menu__link ${isActive ? 'is-active' : ''}`
+                      }
+                    >
+                      Admin dashboard
+                    </NavLink>
+                  )}
                   <span className="muted small">{user.email}</span>
                 </div>
                 <Button

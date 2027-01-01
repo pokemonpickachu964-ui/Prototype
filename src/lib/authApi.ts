@@ -8,7 +8,27 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  role: 'user' | 'admin';
   createdAt: string;
+  lastLoginAt: string | null;
+}
+
+export interface AdminStats {
+  totalUsers: number;
+  activeUsers: number;
+  activeSessions: number;
+  admins: number;
+  signupsLast7Days: number;
+}
+
+export interface AdminUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'admin';
+  createdAt: string;
+  lastLoginAt: string | null;
+  isActive: boolean;
 }
 
 export class AuthApiError extends Error {
@@ -26,6 +46,8 @@ export class AuthApiError extends Error {
 
 interface ApiResponse {
   user?: AuthUser;
+  stats?: AdminStats;
+  users?: AdminUserRow[];
   message?: string;
   error?: string;
   code?: string;
@@ -101,4 +123,15 @@ export async function forgotPassword(email: string): Promise<string> {
 export async function resetPassword(token: string, password: string): Promise<string> {
   const data = await post({ token, password }, '/api/auth/reset-password');
   return data.message ?? 'Your password has been reset. You can now sign in.';
+}
+
+export async function fetchAdminStats(): Promise<AdminStats> {
+  const data = await request('/api/admin/stats', { method: 'GET' });
+  if (!data.stats) throw new AuthApiError(0, 'UNKNOWN', 'Could not load admin statistics.');
+  return data.stats;
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserRow[]> {
+  const data = await request('/api/admin/users', { method: 'GET' });
+  return data.users ?? [];
 }
