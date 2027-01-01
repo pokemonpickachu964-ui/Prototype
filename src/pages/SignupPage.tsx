@@ -128,7 +128,7 @@ export default function SignupPage() {
                     className="form-input"
                     type="text"
                     autoComplete="name"
-                    placeholder="e.g. Priya Sharma"
+                    placeholder="e.g. Gourav Bind."
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     onBlur={blur('name')}
