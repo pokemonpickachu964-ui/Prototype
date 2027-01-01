@@ -1,0 +1,63 @@
+/* Design tokens — Northbridge Education (futuristic palette) */
+:root {
+  /* Palette: deep navy ink, electric indigo/violet primary, cyan + coral accents */
+  --ink: #0a1c34;
+  --ink-2: #22375c;
+  --muted: #4f6285;
+  --teal: #4f46e5;
+  --teal-hover: #4338ca;
+  --teal-deep: #1e2a5a;
+  --teal-tint: #eef2ff;
+  --teal-tint-2: #c7d2fe;
+  --cyan: #0891b2;
+  --violet: #7c3aed;
+  --coral: #db2777;
+  --ochre: #b45309;
+  --ochre-tint: #fdf3e7;
+  --canvas: #f5f8ff;
+  --sand: #edf3fc;
+  --surface: #ffffff;
+  --line: #d9e3f5;
+  --line-strong: #b4c6e6;
+  --danger: #b42318;
+  --danger-tint: #fef3f2;
+  --success: #047857;
+  --success-tint: #ecfdf5;
+
+  /* Gradients */
+  --grad-primary: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --grad-accent: linear-gradient(92deg, #06b6d4 0%, #6366f1 48%, #d946ef 100%);
+  --grad-hero: linear-gradient(180deg, #e3ecff 0%, #f5f8ff 58%, #f5f8ff 100%);
+  --grad-deep: linear-gradient(135deg, #0a1c34 0%, #1e2a5a 55%, #312e81 100%);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: clamp(1.65rem, 1.35rem + 1.1vw, 2.15rem);
+  --fs-3xl: clamp(2.15rem, 1.6rem + 2.1vw, 3.1rem);
+  --fs-4xl: clamp(2.6rem, 1.85rem + 3.1vw, 4.05rem);
+
+  /* Spacing & layout */
+  --container: 1180px;
+  --section-y: clamp(4rem, 3rem + 4vw, 6.5rem);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(30, 42, 90, 0.06);
+  --shadow-sm: 0 6px 20px rgba(49, 46, 129, 0.08);
+  --shadow-md: 0 18px 44px rgba(49, 46, 129, 0.14);
+  --focus-ring: 0 0 0 3px #ffffff, 0 0 0 6px var(--teal);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 240ms;
+}

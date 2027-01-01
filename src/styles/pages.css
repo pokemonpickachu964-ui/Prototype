@@ -1,0 +1,83 @@
+/* Page-specific layout styles */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-shell > main {
+  flex: 1;
+}
+
+.app-shell > main:focus {
+  outline: none;
+}
+
+/* Contact page layout */
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+.contact-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: sticky;
+  top: 6rem;
+}
+
+@media (max-width: 960px) {
+  .contact-layout {
+    grid-template-columns: 1fr;
+  }
+  .contact-aside {
+    position: static;
+  }
+}
+
+/* Services page */
+.service-card {
+  height: 100%;
+  scroll-margin-top: 6.5rem;
+}
+
+.service-card:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: var(--focus-ring);
+}
+
+/* Home page hero spacing on small screens */
+@media (max-width: 640px) {
+  .hero__media img {
+    aspect-ratio: 4 / 3;
+  }
+  .hero__card {
+    position: static;
+    margin-top: 0.75rem;
+    max-width: none;
+  }
+}
+
+/* Resources / study options heading sizes inside cards */
+.listing-card h2,
+.article-card__title {
+  font-family: var(--font-display);
+}
+
+/* Print-friendly legal pages */
+@media print {
+  .site-header,
+  .site-footer,
+  .skip-link {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
