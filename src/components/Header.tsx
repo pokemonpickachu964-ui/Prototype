@@ -95,35 +95,21 @@ export function Header() {
         Skip to content
       </a>
       <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
-        <div className="topbar">
-          <div className="topbar__inner">
-            <span className="topbar__location">
-              <Icon name="mapPin" size={14} aria-hidden="true" />
-              Bandra East, Mumbai
-            </span>
-            <div className="topbar__actions">
-              <a className="topbar__link" href={`tel:${brand.phoneHref}`}>
-                <Icon name="phone" size={14} aria-hidden="true" /> {brand.phone}
-              </a>
-              <a className="topbar__link topbar__email" href={`mailto:${brand.email}`}>
-                <Icon name="mail" size={14} aria-hidden="true" /> {brand.email}
-              </a>
-              {status === 'guest' && (
-                <>
-                  <span className="topbar__sep" aria-hidden="true" />
-                  <NavLink to="/login" className="topbar__link topbar__signin">
-                    Sign in
-                  </NavLink>
-                  <NavLink to="/signup" className="topbar__link topbar__signup">
-                    Sign up
-                  </NavLink>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
         <div className="container site-header__inner">
           <Logo />
+
+          <nav className="site-nav" aria-label="Primary">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) => `site-nav__link ${isActive ? 'is-active' : ''}`}
+              >
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
 
           <div className="site-header__actions">
             {status === 'authed' && user ? (
@@ -163,8 +149,12 @@ export function Header() {
                   </div>
                 )}
               </div>
+            ) : status === 'guest' ? (
+              <Button to="/login" variant="secondary" className="nav-signin">
+                Sign in
+              </Button>
             ) : null}
-            <Button to="/contact">
+            <Button to="/contact" icon="headset" iconSide="left">
               Book a free consultation
             </Button>
             <button

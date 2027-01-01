@@ -41,7 +41,8 @@ export type IconName =
   | 'trash'
   | 'eye'
   | 'eyeOff'
-  | 'logout';
+  | 'logout'
+  | 'headset';
 
 const paths: Record<IconName, ReactNode> = {
   compass: (
@@ -229,6 +230,14 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <path d="m16 17 5-5-5-5" />
       <path d="M21 12H9" />
+    </>
+  ),
+  headset: (
+    <>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <rect x="3" y="13" width="4.5" height="7" rx="2.2" />
+      <rect x="16.5" y="13" width="4.5" height="7" rx="2.2" />
+      <path d="M21 17.5v.5a4.5 4.5 0 0 1-4.5 4.5H14" />
     </>
   ),
   trash: (

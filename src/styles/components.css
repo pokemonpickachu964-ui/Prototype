@@ -2920,3 +2920,91 @@ h1, h2, h3 {
     margin-inline: auto;
   }
 }
+
+/* ============================================================
+   Header v5 — screenshot layout: single white bar (~78px),
+   logo far left, links centred, outlined Sign in, solid
+   violet CTA. Northbridge logo/links/labels unchanged.
+   ============================================================ */
+
+.site-header {
+  background: #fff;
+  backdrop-filter: none;
+}
+
+.site-header__inner {
+  min-height: 4.875rem;
+}
+
+.site-nav {
+  display: flex;
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.site-nav__link {
+  border-radius: var(--radius-pill);
+  padding: 0.5rem 0.65rem;
+}
+
+.site-nav__link:hover {
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 7%, #fff);
+}
+
+.site-nav__link.is-active {
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 11%, #fff);
+}
+
+.site-nav__link.is-active::after {
+  background: var(--violet);
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.35rem;
+}
+
+.nav-signin {
+  border-color: color-mix(in srgb, var(--violet) 45%, #fff);
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 6%, #fff);
+  padding: 0.55rem 1.1rem;
+  font-size: var(--fs-sm);
+  flex-shrink: 0;
+}
+
+.nav-signin:hover {
+  border-color: var(--violet);
+  color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 12%, #fff);
+}
+
+.site-header__actions .btn--primary {
+  background: var(--violet);
+  flex-shrink: 0;
+}
+
+.site-header__actions .btn--primary:hover {
+  background: var(--violet);
+  filter: brightness(1.1);
+}
+
+@media (max-width: 1200px) {
+  .site-nav {
+    display: none;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .mobile-menu {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-signin {
+    display: none;
+  }
+}
