@@ -2754,3 +2754,106 @@ h1, h2, h3 {
     display: none;
   }
 }
+
+/* ============================================================
+   Header v3 — slim utility topbar (inspired by proeduserv's
+   top-bar pattern; original Northbridge styling)
+   Dark strip: location left; phone/email/sign-in right.
+   It collapses away on scroll, leaving the sticky main bar.
+   Moving sign-in/up out of the main bar frees ~160px, so the
+   full desktop nav now fits down to 1150px before collapsing.
+   ============================================================ */
+
+.topbar {
+  background: linear-gradient(90deg, var(--teal-deep), var(--ink));
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  max-height: 3rem;
+  overflow: hidden;
+  transition: max-height var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.site-header--scrolled .topbar {
+  max-height: 0;
+  opacity: 0;
+}
+
+.topbar__inner {
+  width: min(100% - 2rem, 1340px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.topbar__location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.topbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  padding: 0.2rem 0.4rem;
+  margin: -0.2rem -0.4rem;
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.topbar__link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.topbar__sep {
+  width: 1px;
+  height: 1rem;
+  background: rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+.topbar__signup {
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-pill);
+  padding: 0.28rem 0.8rem;
+  margin: -0.2rem -0.4rem;
+}
+
+.topbar__signup:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@media (max-width: 1150px) {
+  .site-nav {
+    display: none;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .mobile-menu {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    display: none;
+  }
+}

@@ -95,6 +95,33 @@ export function Header() {
         Skip to content
       </a>
       <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
+        <div className="topbar">
+          <div className="topbar__inner">
+            <span className="topbar__location">
+              <Icon name="mapPin" size={14} aria-hidden="true" />
+              Bandra East, Mumbai
+            </span>
+            <div className="topbar__actions">
+              <a className="topbar__link" href={`tel:${brand.phoneHref}`}>
+                <Icon name="phone" size={14} aria-hidden="true" /> {brand.phone}
+              </a>
+              <a className="topbar__link topbar__email" href={`mailto:${brand.email}`}>
+                <Icon name="mail" size={14} aria-hidden="true" /> {brand.email}
+              </a>
+              {status === 'guest' && (
+                <>
+                  <span className="topbar__sep" aria-hidden="true" />
+                  <NavLink to="/login" className="topbar__link">
+                    Sign in
+                  </NavLink>
+                  <NavLink to="/signup" className="topbar__link topbar__signup">
+                    Sign up
+                  </NavLink>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
         <div className="container site-header__inner">
           <Logo />
 
@@ -112,10 +139,6 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
-            <a className="site-header__phone" href={`tel:${brand.phoneHref}`}>
-              <Icon name="phone" size={16} />
-              <span className="site-header__phone-label">Call us</span>
-            </a>
             {status === 'authed' && user ? (
               <div className="nav-account" ref={accountRef}>
                 <button
@@ -153,20 +176,8 @@ export function Header() {
                   </div>
                 )}
               </div>
-            ) : status === 'guest' ? (
-              <>
-                <NavLink
-                  to="/login"
-                  className={({ isActive }) => `site-nav__link ${isActive ? 'is-active' : ''}`}
-                >
-                  Sign in
-                </NavLink>
-                <Button to="/signup" variant="secondary" size="sm">
-                  Sign up
-                </Button>
-              </>
             ) : null}
-            <Button to="/contact" size="sm">
+            <Button to="/contact">
               Book a free consultation
             </Button>
             <button
