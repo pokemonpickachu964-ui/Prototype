@@ -16,6 +16,7 @@ export function Header() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
+  const accountBtnRef = useRef<HTMLButtonElement>(null);
 
   // Close the mobile menu and account menu on navigation.
   useEffect(() => {
@@ -32,7 +33,10 @@ export function Header() {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAccountOpen(false);
+      if (e.key === 'Escape') {
+        setAccountOpen(false);
+        accountBtnRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKey);
@@ -87,6 +91,9 @@ export function Header() {
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
         <div className="container site-header__inner">
           <Logo />
@@ -112,6 +119,7 @@ export function Header() {
             {status === 'authed' && user ? (
               <div className="nav-account" ref={accountRef}>
                 <button
+                  ref={accountBtnRef}
                   type="button"
                   className="nav-account-btn"
                   aria-haspopup="menu"

@@ -2553,3 +2553,118 @@ h1, h2, h3 {
     transition: none;
   }
 }
+
+/* ============================================================
+   Navbar polish — link underlines, focus/hover states, entrances
+   (appended layer; reduced-motion users are covered by the
+   global guard in global.css which neutralises durations)
+   ============================================================ */
+
+.site-nav {
+  gap: 0.35rem;
+}
+
+.site-nav__link {
+  padding: 0.55rem 0.75rem;
+  white-space: nowrap;
+}
+
+.site-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.3rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--teal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur) var(--ease);
+}
+
+.site-nav__link:hover::after,
+.site-nav__link.is-active::after {
+  transform: scaleX(1);
+}
+
+.site-nav__link:focus-visible {
+  color: var(--teal-deep);
+  background: var(--teal-tint);
+}
+
+.site-header__phone {
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.site-header__phone:hover,
+.site-header__phone:focus-visible {
+  background: var(--teal-tint);
+}
+
+.nav-toggle {
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.nav-toggle[aria-expanded='true'] {
+  border-color: var(--teal);
+  background: var(--teal-tint);
+  color: var(--teal-deep);
+}
+
+.nav-account-btn svg {
+  transition: transform var(--dur) var(--ease);
+}
+
+.nav-account-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+@keyframes navMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-account-menu {
+  animation: navMenuIn 0.18s var(--ease) both;
+}
+
+.mobile-menu--open {
+  animation: navMenuIn 0.22s var(--ease) both;
+}
+
+.mobile-menu__link {
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.mobile-menu__link:hover,
+.mobile-menu__link:focus-visible {
+  background: var(--teal-tint);
+}
+
+.mobile-menu__contact {
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+
+.mobile-menu__contact:hover,
+.mobile-menu__contact:focus-visible {
+  background: var(--teal-tint);
+}
+
+@media (max-width: 640px) {
+  .site-header__inner {
+    min-height: 3.75rem;
+    gap: 1rem;
+  }
+}
