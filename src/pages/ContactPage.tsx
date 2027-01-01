@@ -357,7 +357,7 @@ export default function ContactPage() {
                           className="form-input"
                           type="text"
                           autoComplete="name"
-                          placeholder="e.g. Priya Sharma"
+                          placeholder="e.g. Gourav Bind."
                           value={form.name}
                           onChange={(e) => set('name', e.target.value)}
                           onBlur={() => onBlur('name')}
